@@ -6,7 +6,8 @@
       "telemetry_property": {
         "slug": "risk",
         "name": "Exchange8:Risk Telemetry"
-      }
+      },
+      "exposure": "internal"
     }
   ]
 }
