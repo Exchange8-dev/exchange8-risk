@@ -63,7 +63,7 @@ The service composition is deliberately small: one pure decision core
 counters, `limits.rs` per-connection limit ledger + the snapshot cache),
 and the shell wiring (`main.rs`, `registration.rs`). The HTTP surface
 carries `/v1/health` and the shared Shield policy-admin API; the
-`/v1/authorize` and `/v1/release` decision surfaces and the RFW admin
+`/v1/authorize` and `/v1/release` decision surfaces and the SDUI admin
 pages are declared at enrollment (mount state in the DESIGN's Open
 Questions).
 
@@ -71,7 +71,7 @@ Questions).
 graph TD
     subgraph Caller["Upstream callers"]
         GW["Exchange8:Gateway submission pipeline"]
-        ADM["Exchange admin surface (Sentin8:Dash RFW via Sentin8:BFF)"]
+        ADM["Exchange admin surface (Sentin8:Dash SDUI via Sentin8:BFF)"]
     end
 
     subgraph RISK["Exchange8:Risk process (exchange8-risk)"]
@@ -82,7 +82,7 @@ graph TD
         LIM["limits.rs - LimitsLedger (reserve / on_fill / on_done / release)"]
         MB["MemBus ServiceBus - risk.exposure (newest-wins)"]
         DB[("risk.risk_limit + risk.risk_reservation + risk.outbox + risk.audit_journal (schema risk, db exchange8)")]
-        REG["registration.rs - scope-mirror Shield set, pg role, M2M grants, RFW pages, error codes"]
+        REG["registration.rs - scope-mirror Shield set, pg role, M2M grants, SDUI pages, error codes"]
     end
 
     subgraph Platform["Sentin8 platform planes"]
@@ -154,7 +154,7 @@ and the hot path I/O-free.
   effective scope set and platform-admin scopes), the `exchange8_risk_service`
   PostgreSQL role (db `exchange8`, no BYPASSRLS), the M2M grant workloads
   (own client, `exchange8:risk-policy`/`risk-policy`, `risk-audit`,
-  `exchange8-risk-tls`), the RFW admin pages (`limits`, `reservations`),
+  `exchange8-risk-tls`), the SDUI admin pages (`limits`, `reservations`),
   and the registered error codes (`exchange8_risk_limit_exceeded` → 422,
   `exchange8_rate_guard_tripped` → 429).
 
@@ -250,7 +250,7 @@ and the hot path I/O-free.
 ## 7. Unresolved Questions / Future Designs
 
 - The HTTP decision surfaces are declared and their handler shapes exist
-  (`POST /v1/authorize`, `POST /v1/release`, the RFW `limits` /
+  (`POST /v1/authorize`, `POST /v1/release`, the SDUI `limits` /
   `reservations` data endpoints); the router currently mounts the Shield
   admin API and health only - the handler mounting is the open integration
   point.

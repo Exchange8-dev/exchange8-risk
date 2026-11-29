@@ -105,7 +105,7 @@ The binary boots via `sentin8::shell::serve`:
    Shield set (action `exchange8:risk:authorize` over the live effective
    scope set, plus `sentin8:sys:admin`/org-admin/env-admin permits), the
    `exchange8_risk_service` PostgreSQL role (database `exchange8`, no
-   BYPASSRLS, no cross-schema grants), error codes, the RFW admin pages
+   BYPASSRLS, no cross-schema grants), error codes, the SDUI admin pages
    (`limits`, `reservations`), M2M grant workloads, and the `init` SQL for
    the `risk` schema.
 
@@ -115,7 +115,7 @@ The binary boots via `sentin8::shell::serve`:
 graph TD
     subgraph IngestX["Admission plane"]
         AX["Gateway authorize/release call site (contracts::risk DTOs)"]
-        ADMX["Admin call sites: limit CRUD (RFW), policy admin (Shield mount)"]
+        ADMX["Admin call sites: limit CRUD (SDUI), policy admin (Shield mount)"]
     end
     subgraph DecisionX["Decision plane"]
         PC["RiskCache.snapshot() → Arc EnvState"]
@@ -335,7 +335,7 @@ stateDiagram-v2
 | Upstream services (M2M) | `POST /v1/authorize` | bearer verify → tenant resolve → Shield (`exchange8:risk:authorize`; also `exchange8:risk:read`,`exchange8:risk:write` grants, `sentin8:sys:admin`, sys org/env admins via the mirror) | request `AuthorizeRequest` (normalized order), response `AuthorizeResponse { decision, code }` |
 | Upstream services (M2M) | `POST /v1/release` | same Shield action (`exchange8:risk:authorize`) | internal (Gateway/ME event consumers release automatically; endpoint reserved for admin corrections) |
 | Admin / Shield | `GET/PUT/DELETE /v1/admin/policy-sets{,/{name},/{name}/test}`, `POST /v1/admin/policy-sets/{enforce,shadow,disable}`, `GET/PUT/DELETE /v1/admin/relations{,/check}`, `GET/PUT/DELETE /v1/admin/attributes` | `exchange8:risk:policy:read` / `exchange8:risk:policy:write` (scope mirror also covers `sentin8:sys:admin`, sys org/env admins) | shared Shield admin API mount |
-| Admin (declared) | `GET /v1/admin/ui/limits` + `/v1/admin/limits`; `GET /v1/admin/ui/reservations` + `/v1/admin/reservations` | role `exchange8:risk:admin` (admin scopes: `exchange8:risk:read`, `exchange8:risk:write`, `exchange8:risk:policy:{read,write}`) | RFW pages `limits` (icon `0xe06d`), `reservations` (icon `0xe88f`) |
+| Admin (declared) | `GET /v1/admin/ui/limits` + `/v1/admin/limits`; `GET /v1/admin/ui/reservations` + `/v1/admin/reservations` | role `exchange8:risk:admin` (admin scopes: `exchange8:risk:read`, `exchange8:risk:write`, `exchange8:risk:policy:{read,write}`) | SDUI pages `limits` (icon `0xe06d`), `reservations` (icon `0xe88f`) |
 | Health | `GET /v1/health` | unauthenticated (shell) | liveness for Sentin8:Captain |
 | Out | Bus `POST /v1/produce` | M2M `sentin8:bus:produce` | workloads `exchange8:risk`/`risk`, plus `sentin8:stat:measure` |
 | Out (consume) | Bus `GET /v1/consume/sse` + `POST /v1/ack` | M2M `sentin8: bus: consume` | lifecycle consumer (family `exchange8`, group `exchange8-risk-lifecycle`) - the SSE direct-consumer pattern; ME lifecycle events drive the ledger's release/consume side. |
@@ -634,14 +634,14 @@ graph TD
   probe row visible exactly once; cross-env zero rows - one rolled-back
   transaction (zero residue; skips silently offline).
 - **Deliberately not tested here:** platform token-verification internals,
-  MemBus/Bus/Sys wire formats, RFW rendering, and Flutter surfaces -
+  MemBus/Bus/Sys wire formats, SDUI rendering, and Flutter surfaces -
   platform-owned suites (the platform testing strategy doc); E2E UI lives
   at platform level.
 
 ## 10. Open Questions
 
 - Router mounting of the decision and admin surfaces: `POST /v1/authorize`,
-  `POST /v1/release`, and the declared RFW data endpoints
+  `POST /v1/release`, and the declared SDUI data endpoints
   (`/v1/admin/limits`, `/v1/admin/reservations`) are defined at enrollment
   with shapes implemented; the handler wiring into the axum router is the
   open integration point.
