@@ -106,7 +106,7 @@ struct SecRow {
 /// Project the reference surface (refdata securities + tick bands) into the
 /// `EnvState` instruments. Deterministic u32 projection of the security
 /// UUID - the same FNV-1a-32 the ME shard plane uses (`me::instrument_id_of`,
-/// ME-8 registry pass), so an order the gateway authorizes keys the same
+/// registry pass), so an order the gateway authorizes keys the same
 /// instrument on both sides.
 ///
 /// `now` decides holiday projection: a market holiday today flags every
@@ -201,7 +201,7 @@ pub async fn load_snapshot(pool: &sqlx::PgPool, env_id: Uuid) -> EnvState {
         let inst = InstrumentState {
             instrument: InstrumentRef {
                 // Deterministic u32 identity - the ME shard plane's
-                // projection (ME-8); the u16 id the FIX/OUCH wire carries
+                // projection; the u16 id the FIX/OUCH wire carries
                 // widens into the same value.
                 id: crate::limits::instrument_id_of(&id.to_string()),
                 symbol: symbol.clone(),
